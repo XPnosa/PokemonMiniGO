@@ -1,0 +1,6 @@
+# Copia este fichero como firma.properties (no se sube al repo) y rellena las contraseñas.
+# La clave (.jks) se crea con keytool y se guarda fuera del repo; storeFile es su ruta.
+storeFile=
+storePassword=
+keyAlias=pokemonminirg
+keyPassword=

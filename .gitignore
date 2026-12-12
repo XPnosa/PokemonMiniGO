@@ -1,0 +1,18 @@
+.gradle/
+build/
+local.properties
+*.apk
+# Excepto la APK publicada en dist/ (PMRO-<versión>.apk), que sí se sube, como en FireEmblemFW
+!dist/*.apk
+
+# Datos de la firma (contraseñas): solo en local
+firma.properties
+
+# Solo sirve en el PC de desarrollo (copia comun/ desde PokemonMiniGO): no se sube
+sincronizar.ps1
+
+# Datos descargados para generar las descripciones: no hacen falta para compilar
+herramientas/descripciones/datos/
+
+# Herramienta de mantenimiento local (sprites PNG -> WebP): no se sube
+sprites_webp.py

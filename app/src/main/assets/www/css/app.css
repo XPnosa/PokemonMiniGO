@@ -1,0 +1,1103 @@
+/* PokemonMiniRO (versión para móviles de PokemonMiniRG) — estilos base.
+   Pantalla de móvil en vertical: 360×751 px CSS útiles (1080×2340 físicos, dpr 3, menos la gota
+   de la cámara). Se maqueta a 360×750 (número redondo).
+   Paleta: rojo Pokédex, amarillo y azul del logo, sobre azul noche.
+   Colores de tipo: los oficiales (fondo de los iconos de tipo de pokemon.com). */
+
+@font-face {
+  font-family: "GenderSymbols";
+  src: url("../comun/fonts/gender-symbols.woff") format("woff");
+}
+
+:root {
+  --ancho: 360px;
+  --alto: 750px;
+
+  /* Franquicia */
+  --rojo: #e3350d;
+  --rojo-claro: #ff5a36;
+  --rojo-oscuro: #a3240a;
+  --amarillo: #ffdd00; /* decidido 2026-11-16 (antes #ffcb05) */
+  --amarillo-dorado: #ffcc00; /* variante para estrellas, botón B y flecha de Evolución */
+  --rosa: #ff5fa2; /* corazón: compañero en la Caja, LiveDex en la Ruta */
+  /* Poké Ball de registro en la Ruta (2026-11-25): rojo como la Pokédex del menú, blanco y gris como Salir */
+  --registro-roja: var(--rojo);     /* esa forma capturada */
+  --registro-blanca: var(--texto);  /* especie capturada, pero no en esa forma (solo especies con regional) */
+  --registro-gris: #5d6677;         /* esa forma vista: blanco al 30 % sobre --panel (el doble que las
+                                       estrellas vacías del potencial), opaco para que no se vea el negro */
+  --amarillo-oscuro: #c7a008;
+  --azul: #2a75bb;
+  --azul-oscuro: #1b4a7a;
+  --verde: #3fae4a;
+  --verde-oscuro: #26742e;
+  --purpura: #9a5cd6;
+
+  /* Foco de la cruceta (tono libre: no lo usa ninguna opción) */
+  --foco: #ffbf00; /* decidido 2026-11-16: punto medio exacto entre Eléctrico (#ffdb00) y Lucha (#ffa202) */
+  --foco-brillo: rgba(255, 191, 0, 0.35);
+
+  /* Superficies */
+  --fondo: #0d1424;
+  --fondo-2: #121c31;
+  --panel: #18243d;
+  --panel-2: #1f2e4d;
+  --borde: #2b3c60;
+  --texto: #f3f6fb;
+  --tenue: #93a3c2;
+  --sombra: 0 4px 14px rgba(0, 0, 0, 0.45);
+
+  --radio: 12px;
+  --radio-peq: 8px;
+  --transicion: 120ms ease-out;
+
+  /* Tipos: colores oficiales (fondo de los iconos de pokemon.com, img/tipos/N.svg) */
+  --t-Normal: #999999;
+  --t-Fuego: #ff612c;
+  --t-Agua: #2992ff;
+  --t-Eléctrico: #ffdb00;
+  --t-Planta: #42bf24;
+  --t-Hielo: #42d8ff;
+  --t-Lucha: #ffa202;
+  --t-Veneno: #994dcf;
+  --t-Tierra: #ab7939;
+  --t-Volador: #95c9ff;
+  --t-Psíquico: #ff637f;
+  --t-Bicho: #9fa424;
+  --t-Roca: #bcb889;
+  --t-Fantasma: #6e4570;
+  --t-Dragón: #5462d6;
+  --t-Siniestro: #4f4747;
+  --t-Acero: #6aaed3;
+  --t-Hada: #ffb1ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--texto);
+  font: 16px/1.3 Roboto, system-ui, sans-serif, "GenderSymbols";
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, button { font-family: inherit; }
+/* La app usa su propio foco (.foco): fuera el contorno del navegador, que salía p. ej. en la lista
+   de la Pokédex (desplazable) al cerrar la búsqueda. Los campos de texto conservan el suyo. */
+:focus:not(input):not(textarea) { outline: none; }
+img { -webkit-user-drag: none; }
+
+/* ---------- Marco: 360×750 (en el móvil ocupa la ventana; en el PC, vista previa centrada) ---------- */
+body { display: flex; align-items: center; justify-content: center; }
+#marco {
+  position: relative;
+  width: var(--ancho);
+  height: var(--alto);
+  flex: none; /* que nunca encoja (antes, con el body en columna por la clase "lista", medía 743) */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1a2a4a 0%, transparent 60%),
+    radial-gradient(60% 60% at 100% 100%, rgba(42, 117, 187, 0.18) 0%, transparent 70%),
+    var(--fondo);
+}
+
+#pantallas { flex: 1; position: relative; min-height: 0; }
+.pantalla { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.pantalla[hidden] { display: none; }
+
+/* ---------- Cabecera estilo Pokédex: banda roja + línea negra + "lente" ---------- */
+.cabecera {
+  position: relative;
+  flex: none;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 54px;
+  background: linear-gradient(180deg, var(--rojo-claro) 0%, var(--rojo) 55%, var(--rojo-oscuro) 100%);
+  border-bottom: 4px solid #111;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.cabecera::before { /* lente azul de la Pokédex */
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bfe6ff 0%, #4aa8f0 35%, #1b5fa6 75%);
+  border: 3px solid #f3f6fb;
+  box-shadow: 0 0 0 2px #111, inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+}
+/* Flecha ← (App.ponerVolver): ocupa el sitio de la lente, que entonces no se dibuja.
+   Zona tocable de 44×44; el círculo visible es como la lente. */
+.cabecera:has(.cabecera-volver)::before { display: none; }
+.cabecera-volver {
+  position: absolute;
+  left: 8px; /* centro en x = 30, como la lente (14 + 32 / 2) */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* La esfera es idéntica a la lente del menú (.cabecera::before: 26 px de interior + 3 px de borde blanco
+   = 32 px, porque los ::before no heredan el border-box de *; mismo degradado, anillo negro y centro);
+   la flecha, dentro */
+.cabecera-volver svg {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border-radius: 50%;
+  border: 3px solid #f3f6fb;
+  background: radial-gradient(circle at 35% 30%, #bfe6ff 0%, #4aa8f0 35%, #1b5fa6 75%);
+  box-shadow: 0 0 0 2px #111, inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cabecera-volver:active svg { transform: scale(0.9); }
+/* Lente tocable sin flecha (Elegir inicial: Eevee secreto). Invisible: se ve la lente de siempre (::before) */
+.cabecera-lente { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.cabecera-titulo {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.cabecera-extra { margin-left: auto; display: flex; gap: 10px; align-items: center; font-weight: 700; }
+/* Botón de icono en la cabecera (p. ej. la lupa): zona tocable de 44×44 */
+.cabecera-boton {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+.cabecera-boton .icono { width: 28px; height: 28px; stroke-width: 2.4; }
+.cabecera-boton:active { transform: scale(0.9); }
+
+.cuerpo { flex: 1; min-height: 0; padding: 14px 16px; overflow: hidden; position: relative; }
+.desplazable { overflow-y: auto; scrollbar-width: none; }
+.desplazable::-webkit-scrollbar { display: none; }
+
+/* ---------- Elementos tocables ----------
+   PokemonMiniRO: sin foco de cruceta. .foco solo marca el "elegido" en los candidatos de Evolución y
+   las casillas de Elegir inicial. Al tocar, respuesta inmediata con :active. */
+.enfocable {
+  transition: transform var(--transicion), box-shadow var(--transicion), border-color var(--transicion), background var(--transicion);
+}
+.enfocable:active { transform: scale(0.97); }
+
+/* ---------- Rejilla de tarjetas (menús) ---------- */
+.rejilla { display: grid; gap: 14px; }
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  border: 2px solid var(--borde);
+  box-shadow: var(--sombra);
+  font-weight: 700;
+  font-size: 17px;
+  overflow: hidden;
+}
+.tarjeta img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.tarjeta::after { /* franja de color inferior */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: var(--color, var(--rojo));
+  opacity: 0.85;
+}
+
+/* Icono de línea dentro de un círculo teñido con el color de la tarjeta */
+.icono-circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  color: #fff;
+  background: color-mix(in srgb, var(--color, var(--rojo)) 22%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color, var(--rojo)) 70%, transparent);
+}
+.icono-circulo .icono { width: 44px; height: 44px; }
+
+/* Símbolo de moneda dentro del texto (dineroHTML) */
+.dinero { white-space: nowrap; }
+.moneda { height: 0.73em; width: auto; vertical-align: -0.01em; }
+
+/* ---------- Listas ---------- */
+.lista { list-style: none; margin: 0; padding: 4px; display: flex; flex-direction: column; gap: 6px; }
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radio-peq);
+  background: var(--panel);
+  border: 2px solid transparent;
+}
+
+/* ---------- Paneles ---------- */
+.panel {
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 12px 14px;
+}
+
+/* ---------- Etiqueta de tipo ---------- */
+.tipo {
+  --tipo: var(--t-Normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tipo) 85%, #fff) 0%, var(--tipo) 55%, color-mix(in srgb, var(--tipo) 80%, #000) 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.tipo.Normal { --tipo: var(--t-Normal); }
+.tipo.Fuego { --tipo: var(--t-Fuego); }
+.tipo.Agua { --tipo: var(--t-Agua); }
+.tipo.Eléctrico { --tipo: var(--t-Eléctrico); }
+.tipo.Planta { --tipo: var(--t-Planta); }
+.tipo.Hielo { --tipo: var(--t-Hielo); }
+.tipo.Lucha { --tipo: var(--t-Lucha); }
+.tipo.Veneno { --tipo: var(--t-Veneno); }
+.tipo.Tierra { --tipo: var(--t-Tierra); }
+.tipo.Volador { --tipo: var(--t-Volador); }
+.tipo.Psíquico { --tipo: var(--t-Psíquico); }
+.tipo.Bicho { --tipo: var(--t-Bicho); }
+.tipo.Roca { --tipo: var(--t-Roca); }
+.tipo.Fantasma { --tipo: var(--t-Fantasma); }
+.tipo.Dragón { --tipo: var(--t-Dragón); }
+.tipo.Acero { --tipo: var(--t-Acero); }
+.tipo.Siniestro { --tipo: var(--t-Siniestro); }
+.tipo.Hada { --tipo: var(--t-Hada); }
+
+/* "→" entre cifras: en Roboto va a media altura de las minúsculas y queda baja junto a números */
+.flecha-cifras { display: inline-block; transform: translateY(-0.14em); }
+
+.tipo.grande {
+  height: auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: var(--radio);
+  border: 2px solid transparent;
+}
+.tipo-cuenta { font-size: 26px; font-weight: 900; letter-spacing: 0; line-height: 1; }
+.tipo-icono { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.tipo.todos {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  line-height: 1;
+  padding-top: 2px; /* mayúsculas y cifras sin descendentes: bajarlas al centro */
+  gap: 14px;
+  font-size: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe6f3 55%, #b9c4d9 100%);
+  color: #0d1424;
+  text-shadow: none;
+}
+
+/* ---------- Modal ---------- */
+.modal-capa {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 16, 0.7);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.modal-capa.visible { opacity: 1; }
+.modal {
+  position: relative;
+  width: 420px;
+  max-width: calc(100% - 48px);
+  padding: 26px 24px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  border: 2px solid var(--borde);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transform: scale(0.94) translateY(6px);
+  transition: transform 140ms ease-out;
+}
+.modal-capa.visible .modal { transform: none; }
+.modal::before { /* franja roja superior, como la cabecera (siempre roja) */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--rojo-claro), var(--rojo));
+}
+.modal-texto { margin: 4px 0 20px; font-size: 19px; font-weight: 700; text-align: center; line-height: 1.35; }
+.modal-titulo { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+.modal-pie { display: flex; gap: 12px; justify-content: center; }
+.modal-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+  min-height: 46px;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--borde);
+  background: var(--fondo-2);
+  color: var(--texto);
+  font-size: 16px;
+  font-weight: 700;
+}
+.modal-boton.principal { border-color: var(--rojo); background: linear-gradient(180deg, #3a2030 0%, #2a1a26 100%); }
+.modal-campo {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid var(--foco);
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 18px;
+  outline: none;
+  box-shadow: 0 0 14px 2px var(--foco-brillo);
+}
+/* La búsqueda va arriba: el teclado del sistema ocupa la mitad inferior de la pantalla */
+.modal-capa:has(.modal-buscar) { align-items: flex-start; padding-top: 58px; }
+/* Con el teclado abierto la ventana mide menos de 750: el marco se pega arriba (no centrado), para que la
+   búsqueda no salga por arriba de la pantalla. (No funcionaba porque el body llevaba la clase "lista", que
+   lo ponía en columna; ahora es "app-lista", 2026-11-26.) */
+@media (max-height: 749px) { body { align-items: flex-start; } }
+
+/* ---------- Menú principal ---------- */
+.menu-rejilla { height: 100%; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); } /* 2×3 en vertical */
+/* Tarjetas grandes (unos 156×200): icono y texto más grandes para que no se vean vacías */
+.menu-rejilla .tarjeta { gap: 14px; font-size: 21px; }
+.menu-rejilla .icono-circulo { width: 100px; height: 100px; }
+.menu-rejilla .icono-circulo .icono { width: 58px; height: 58px; }
+
+/* ---------- Paneles con título y datos ---------- */
+.panel-titulo {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+.cifra-grande { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.3px; }
+.dato { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 0; font-size: 15px; }
+.dato + .dato { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.dato-etiqueta { color: var(--texto); opacity: 0.85; }
+.dato-valor { font-weight: 800; }
+.barra { height: 8px; margin-top: 6px; border-radius: 4px; background: var(--fondo); overflow: hidden; box-shadow: inset 0 0 0 1px var(--borde); }
+.barra-relleno { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--rojo), var(--amarillo)); }
+
+/* ---------- Bolsa ---------- */
+/* Vertical: Dinero y Tiempo uno encima del otro con Caramelos al lado (alto de los dos); Pokéballs en
+   3 columnas; Combates y Pokédex como listas (en 3 columnas no cabe 9.999.999) */
+.bolsa-rejilla {
+  height: 100%;
+  display: grid;
+  gap: 10px;
+  /* Todo a lo ancho, en este orden: Pokéballs, Dinero, Combates, Pokédex, Tiempo
+     y Caramelos abajo del todo, en el hueco que queda */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-areas: "bolas" "dinero" "combates" "pokedex" "tiempo" "caramelos";
+}
+.bolsa-dinero { grid-area: dinero; }
+.bolsa-tiempo { grid-area: tiempo; }
+.bolsa-caramelos { /* botón cuadrado, mismo alto que Dinero y Tiempo de juego */
+  grid-area: caramelos;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radio);
+  border: 2px solid var(--borde);
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  box-shadow: var(--sombra);
+}
+/* Botón a lo ancho que ocupa todo el hueco que queda abajo (mismo espacio que entre los demás
+   bloques): icono y texto en línea */
+.bolsa-caramelos { align-self: stretch; min-height: 64px; gap: 12px; color: var(--texto); font-size: 18px; font-weight: 800; }
+.bolsa-caramelos img { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.bolsa-caramelos:active { transform: scale(0.95); }
+.bolsa-bolas { grid-area: bolas; }
+.bolsa-combates { grid-area: combates; }
+.bolsa-pokedex { grid-area: pokedex; }
+.bolsa-rejilla .panel { padding: 8px 14px; }
+/* Datos en fila (3 columnas): etiqueta arriba, valor debajo */
+.datos-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.datos-fila .dato { flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; }
+.datos-fila .dato-etiqueta { font-size: 13px; opacity: 0.75; }
+.datos-fila .dato-valor { font-size: 20px; }
+.bolsa-bolas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } /* sin crecer con cifras largas */
+/* Vertical: Pokéball arriba, nombre y cantidad debajo, centrados */
+.bola { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bolsa-rejilla .bola { padding: 10px 4px; }
+.bola img { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.bola .panel-titulo { margin-bottom: 2px; letter-spacing: 0.4px; }
+.bola-cantidad { margin: 0; font-size: 18px; font-weight: 900; } /* cabe 9.999.999 en ~100 px */
+/* Combates y Pokédex: lista (etiqueta a la izquierda, valor a la derecha) */
+.bolsa-rejilla .dato { font-size: 15px; padding: 5px 0; }
+.bolsa-rejilla .dato-valor { font-size: 17px; }
+
+/* ---------- Caramelos ---------- */
+.caramelos-rejilla { height: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, 1fr); gap: 10px; } /* 3×6 */
+.caramelo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px; /* contenido algo más pequeño: caramelo y número no quedan pegados a los bordes */
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  border: 2px solid var(--borde);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  padding-bottom: 4px; /* contenido 2 px más arriba: el número no queda pegado a la franja de color */
+}
+.caramelo::after { /* franja inferior con el color del tipo */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: var(--tipo);
+}
+/* Caramelo de Pokémon GO (gris) teñido con el color del tipo: se multiplica el gris por el color
+   y la propia imagen hace de máscara, así se conservan las rayas y el brillo. */
+.caramelo-img {
+  width: 38px;
+  height: 38px;
+  background: var(--tipo) url("../comun/img/candy_go.png") center / contain no-repeat;
+  background-blend-mode: multiply;
+  -webkit-mask: url("../comun/img/candy_go.png") center / contain no-repeat;
+  mask: url("../comun/img/candy_go.png") center / contain no-repeat;
+  filter: brightness(1.25) saturate(1.1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.caramelo-tipo { font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.85; line-height: 1.1; }
+.caramelo-cantidad { font-size: 19px; font-weight: 900; line-height: 1.1; }
+
+/* ---------- Pokédex ---------- */
+/* Vistos/capturados (o la búsqueda): franja bajo la cabecera, encima de las pestañas */
+.pk-cuentas { flex: none; display: flex; justify-content: center; gap: 18px; padding: 8px 16px 0; font-size: 14px; font-weight: 600; color: var(--tenue); }
+.pk-cuentas b { font-weight: 900; color: var(--texto); }
+.pestanas {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px 0;
+}
+.pestana {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px; /* zona tocable: el ancho no da para más con 10 pestañas */
+  padding: 0 2px;
+  border-radius: 8px 8px 0 0;
+  background: var(--panel);
+  color: var(--tenue);
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid var(--borde);
+  border-bottom: 0;
+}
+.pestana.activa { flex: 3; background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.pk-cuerpo { padding-top: 0; }
+.pk-cargando { margin: 40px 0; text-align: center; color: var(--tenue); font-weight: 700; }
+.pk-vacia { position: absolute; left: 0; right: 0; top: 40%; margin: 0; text-align: center; color: var(--tenue); font-size: 18px; font-weight: 700; z-index: 1; }
+.pk-filtro { color: #fff; }
+.pk-lista {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 0 0 var(--radio) var(--radio);
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+  visibility: hidden; /* se muestra entera al terminar de construirse (como el original) */
+}
+.pk-lista.lista-cargada { visibility: visible; }
+.pk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radio-peq);
+  background: var(--panel);
+  border: 2px solid transparent;
+}
+.pk[hidden] { display: none; }
+.pk-img { width: 56px; height: 56px; object-fit: contain; }
+/* Número arriba (con "‹ 1/3 ›" si tiene formas) y nombre debajo */
+.pk-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pk-num { font-size: 13px; font-weight: 700; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.pk-formas { margin-left: 8px; color: var(--amarillo-dorado); }
+.pk-nombre { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-tipos { flex: none; display: flex; gap: 6px; }
+.pk-tipos img { width: 30px; height: 30px; }
+/* Estados (como el original): visto en gris, desconocido como silueta blanca */
+.pk.visto .pk-img { filter: grayscale(1); opacity: 0.5; }
+.pk.visto .pk-nombre { color: var(--tenue); }
+.pk.desconocido .pk-img { filter: saturate(0) brightness(10000%); opacity: 0.35; }
+.pk.desconocido .pk-nombre { color: var(--tenue); opacity: 0.6; }
+.pk-nombre.anonimo { letter-spacing: 2px; } /* "???"; el nombre de una forma desconocida de especie conocida, sin espaciar */
+
+/* ---------- Caja (filas como las de la Pokédex) ---------- */
+/* PokemonMiniRO: franja bajo la cabecera con ‹ orden ›, o "N marcados" y Liberar */
+.caja-barra { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 52px; padding: 4px 12px; }
+.caja-flecha {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amarillo-dorado);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 5px; /* ‹ › van algo bajas en Roboto */
+}
+.caja-flecha:active { transform: scale(0.85); }
+.caja-orden { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caja-marcados { padding-left: 6px; font-size: 16px; font-weight: 800; }
+.caja-liberar {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 2px solid var(--rojo);
+  background: linear-gradient(180deg, #3a2030 0%, #2a1a26 100%);
+  color: var(--texto);
+  font-size: 16px;
+  font-weight: 800;
+}
+.caja-liberar:active { transform: scale(0.95); }
+.caja-cuerpo { padding-top: 0; }
+.caja-cuerpo .pk-lista { border-radius: var(--radio); }
+/* Fila de tres líneas: nombre, estrellas y "Nv · CP" */
+.caja-fila { height: 74px; }
+.caja-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.caja-fila .pk-nombre { min-width: 0; font-size: 17px; line-height: 1.15; }
+.caja-potencial { flex: none; display: flex; }
+.caja-potencial .estrellas { gap: 1px; }
+.caja-potencial .estrella { width: 14px; height: 14px; }
+.caja-datos { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.caja-datos small { font-size: 11px; font-weight: 700; color: var(--tenue); text-transform: uppercase; }
+.caja-sep { margin: 0 3px; color: var(--tenue); }
+.caja-casilla { flex: none; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+/* Compañero: corazón rosa (decidido el 2026-11-16; antes Pokéball sobre círculo amarillo) */
+.caja-companero { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--rosa); }
+.caja-companero .corazon { width: 26px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+/* Marca para liberar: círculo apenas visible; marcada, rojo con ✓ y la fila teñida de rojo suave */
+.caja-marca {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.caja-marca svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.caja-fila.marcada { background: rgba(227, 53, 13, 0.16); }
+.caja-fila.marcada .caja-marca { background: var(--rojo); border-color: var(--rojo-claro); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.caja-fila.marcada .caja-marca svg { visibility: visible; }
+.caja-evol { flex: none; width: 32px; display: flex; justify-content: center; }
+.caja-evol img { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+
+/* ---------- Evolución (PokemonMiniRO: en vertical, el actual arriba y el destino debajo) ---------- */
+.cuerpo.evolucion { display: flex; flex-direction: column; gap: 10px; }
+.evo-escena { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.evo-actual { flex: 1 1 0; }
+.evo-panel-destino { flex: 1.45 1 0; }
+.evo-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--radio);
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+  min-height: 0;
+  overflow: hidden;
+}
+.evo-panel-destino { cursor: pointer; }
+.evo-destino { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.evo-sprite { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+.evolucion.varios .evo-sprite { width: 104px; height: 104px; }
+.evo-nombre { margin: 0; font-size: 24px; font-weight: 900; }
+.evolucion.varios .evo-nombre { font-size: 20px; }
+.evo-cp { margin: 0; font-size: 17px; font-weight: 800; }
+.evo-cp small { font-size: 11px; font-weight: 700; color: var(--tenue); }
+.evo-flecha { flex: none; height: 28px; display: flex; align-items: center; justify-content: center; transform: rotate(90deg); } /* hacia abajo */
+.evo-flecha svg { width: 32px; height: 32px; fill: none; stroke: var(--amarillo-dorado); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.evo-coste { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.evo-coste-fila { display: flex; align-items: center; gap: 6px; }
+.evo-coste-fila .tipo { height: 22px; width: 106px; min-width: 0; gap: 3px; font-size: 11px; padding: 0 7px 0 8px; }
+.evo-coste-fila .tipo img { width: 13px; height: 13px; }
+.evo-caramelo { width: 18px; height: 18px; }
+.evo-cantidad { font-size: 14px; font-weight: 700; color: var(--tenue); white-space: nowrap; }
+.evo-cantidad b { color: var(--texto); font-weight: 900; }
+.evo-coste-fila.falta .evo-cantidad b { color: var(--rojo-claro); }
+/* Estado en la Pokédex: visto en gris, desconocido en silueta (como el original) */
+.dex-visto { filter: grayscale(1) opacity(0.75) !important; }
+.dex-desconocido { filter: brightness(0) opacity(0.75) !important; }
+.evo-escena.hecho .evo-panel-destino, .evo-escena.hecho .evo-flecha { opacity: 0.35; }
+.evo-candidatos { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } /* filas de 4 (Eevee: 8) */
+.evo-candidatos[hidden] { display: none; }
+.evo-candidato {
+  flex: none;
+  box-sizing: border-box;
+  width: 76px;
+  margin: 0;
+  padding: 4px 2px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 2px solid var(--borde);
+  color: var(--texto);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+.evo-candidato img { width: 44px; height: 44px; object-fit: contain; }
+.evo-candidato.foco { border-color: var(--foco); background: var(--panel-2); box-shadow: 0 0 10px 1px var(--foco-brillo); }
+
+/* ---------- Elegir a tu compañero ---------- */
+.cuerpo.inicial { display: flex; flex-direction: column; gap: 10px; }
+.inicial-escena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: var(--radio);
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+}
+.inicial-sprite { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); cursor: pointer; }
+.inicial-sprite.vacio { width: 90px; height: 90px; margin: 30px 0; cursor: default; }
+.inicial-mensaje { margin: 0; font-size: 22px; font-weight: 900; }
+.inicial-rejilla { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 28px repeat(9, 40px); gap: 5px 8px; align-items: center; }
+/* PokemonMiniRO: 3 columnas (Planta, Fuego, Agua) con su icono encima y 9 filas (generaciones) */
+.inicial-tipo { width: 26px; height: 26px; justify-self: center; }
+.inicial-celda {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 2px solid var(--borde);
+  border-bottom: 3px solid var(--tipo);
+  box-sizing: border-box;
+}
+.inicial-celda img { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.inicial-celda.foco { border-color: var(--foco); background: var(--panel-2); box-shadow: 0 0 10px 1px var(--foco-brillo); }
+
+/* ---------- Ruta (animaciones del original: defeat, catch, ball_N, evade, fault, shiny) ---------- */
+.cuerpo.ruta { display: flex; flex-direction: column; gap: 10px; }
+.ruta-arriba { flex: none; display: flex; gap: 10px; }
+/* PokemonMiniRO: cajas de 60 px y mensaje de hasta dos líneas entre ellas (los largos, como
+   "¡Crabominable subió al nivel 100!", no caben en una) */
+.ruta-caja {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radio);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  box-sizing: border-box;
+}
+/* Encuentros de objeto: sin cajas, el mensaje ocupa todo el ancho */
+.ruta-arriba.sin-marcas .ruta-caja { display: none; }
+.ruta-corazon, .ruta-registro { display: flex; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.ruta-corazon .corazon, .ruta-registro .pokeball { width: 34px; height: 34px; }
+.ruta-corazon { color: var(--rosa); }
+.ruta-registro.roja { color: var(--registro-roja); }
+.ruta-registro.blanca { color: var(--registro-blanca); }
+.ruta-registro.gris { color: var(--registro-gris); }
+.ruta-corazon.vacio, .ruta-registro.vacia { filter: none; } /* solo el contorno negro, sin sombra */
+.ruta-mensaje {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 60px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radio);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.ruta-escena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radio);
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+}
+.ruta-salvaje { position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ruta-sprite.oculto { visibility: hidden; }
+.ruta-sprite { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+.ruta-bolas { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+/* Pokéball arriba y cantidad debajo (en 3 columnas no caben juntas con 9.999.999) */
+.ruta-bola {
+  width: 100%;
+  height: 92px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 2px solid var(--borde);
+  color: var(--texto);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  box-sizing: border-box;
+}
+.ruta-bola img { width: 44px; height: 44px; }
+.ruta-bola:active { transform: scale(0.95); }
+.ruta-cantidad { white-space: nowrap; } /* hasta 9.999.999 */
+
+/* Con la misma sombra que .ruta-sprite, para que solo se anime el gris (un !important no se anima) */
+.ruta-sprite.defeat { animation: ruta-defeated 1000ms ease-in 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)) grayscale(100%); }
+@keyframes ruta-defeated {
+  0% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)) grayscale(0%); }
+  100% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)) grayscale(100%); }
+}
+.catch { animation: ruta-catched 1000ms ease-in 1 forwards; }
+@keyframes ruta-catched { 0% { transform: scale(1); } 100% { transform: scale(0); } }
+.ball_1::before { background-image: url(../comun/img/ball_1.png); }
+.ball_2::before { background-image: url(../comun/img/ball_2.png); }
+.ball_3::before { background-image: url(../comun/img/ball_3.png); }
+.ball_1::before, .ball_2::before, .ball_3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 90px;
+  animation: ruta-balled 1000ms ease-in 1 forwards;
+}
+@keyframes ruta-balled { 0% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
+.evade { animation: ruta-evaded 500ms ease-in 1; opacity: 0; }
+@keyframes ruta-evaded { 0% { opacity: 1; } 100% { opacity: 0; } }
+.fault { animation: ruta-faulted 500ms ease-in 1; }
+@keyframes ruta-faulted { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.shiny { animation: ruta-shined 500ms ease-in infinite; }
+@keyframes ruta-shined { 0% { filter: brightness(100%); } 50% { filter: brightness(200%); } 100% { filter: brightness(100%); } }
+
+/* ---------- Ficha de la Pokédex ---------- */
+.cuerpo.ficha { display: grid; grid-template-columns: 250px 1fr; gap: 18px; }
+.ficha-imagen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radio);
+  background: var(--fondo-2);
+  border: 1px solid var(--borde);
+}
+.ficha-sprite { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+.ficha-datos { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ficha-num { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--tenue); }
+.ficha-nombre { margin: -4px 0 2px; font-size: 30px; font-weight: 900; }
+.ficha-tipos { display: flex; gap: 8px; }
+/* Etiquetas de tipo con icono: ancho fijo (el de "ELÉCTRICO"/"SINIESTRO"), icono dentro de la curva
+   izquierda y el nombre centrado en el resto */
+.ficha-tipos .tipo, .evo-coste-fila .tipo { flex: none; box-sizing: border-box; justify-content: flex-start; white-space: nowrap; }
+.ficha-tipos .tipo > span, .evo-coste-fila .tipo > span { flex: 1; text-align: center; }
+.ficha-tipos .tipo { height: 30px; width: 134px; min-width: 0; gap: 4px; font-size: 13px; padding: 0 10px 0 10px; }
+.ficha-tipos .tipo img { width: 18px; height: 18px; }
+.ficha-medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 14px; }
+.ficha-desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--texto); opacity: 0.9; }
+
+/* PokemonMiniRO: Ficha en vertical (la parte de arriba la sigue usando Compañero hasta el bloque 5) */
+.cuerpo.ficha { display: flex; flex-direction: column; gap: 10px; }
+.ficha .ficha-imagen { position: relative; flex: none; height: 236px; }
+.ficha .ficha-sprite { width: 216px; height: 216px; }
+.ficha-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 72px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--amarillo-dorado);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ficha-flecha.izq { left: 0; }
+.ficha-flecha.der { right: 0; }
+.ficha-flecha:active { transform: translateY(-50%) scale(0.85); }
+.ficha-cab { flex: none; display: flex; align-items: center; gap: 10px; }
+.ficha-titulo { flex: 1; min-width: 0; }
+.ficha .ficha-num { margin: 0; }
+.ficha .ficha-nombre { margin: 0; font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ficha-grito {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--borde);
+  background: var(--panel);
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ficha-grito .icono { width: 28px; height: 28px; stroke-width: 2; }
+.ficha-grito:active { transform: scale(0.9); background: var(--panel-2); }
+.ficha .ficha-tipos, .ficha .ficha-medidas { flex: none; }
+/* La descripción ocupa lo que queda; si un texto fuera muy largo, se desplaza dentro del panel */
+.ficha-desc-panel { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 26px; }
+/* "x/y" fijo en la esquina de abajo a la derecha del panel (no se mueve con el texto) */
+.ficha-indice { position: absolute; right: 12px; bottom: 7px; font-size: 13px; font-weight: 800; color: var(--tenue); }
+.ficha-indice:empty { display: none; }
+
+/* ---------- Compañero (misma disposición que la ficha de la Pokédex) ---------- */
+/* PokemonMiniRO: en vertical. Sprite arriba, datos debajo (los bloques se reparten el alto que queda) y
+   el botón "Cambiar compañero" abajo del todo */
+.cuerpo.companero { display: flex; flex-direction: column; gap: 10px; }
+.companero .ficha-imagen { flex: none; height: 210px; }
+.companero .ficha-sprite { width: 196px; height: 196px; }
+.companero-sprite { cursor: pointer; }
+.companero .ficha-datos { flex: 1; min-height: 0; gap: 8px; }
+.companero .ficha-num { margin: 0; }
+.companero .ficha-nombre { margin: 0; font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.companero-bloque { padding: 6px 14px 7px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.companero-dos { flex-direction: row; align-items: center; }
+.companero-bloque .panel-titulo { margin-bottom: 0; }
+.companero-bloque .cifra-grande { font-size: 24px; line-height: 1.2; }
+.companero-bloque.companero-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: center; }
+.companero-xp .barra { height: 10px; margin-top: 6px; }
+.companero-faltan { margin: 5px 0 0; font-size: 14px; color: var(--tenue); }
+.companero-faltan b { color: var(--texto); }
+.companero-potencial { margin: 2px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; font-weight: 800; }
+.estrellas { display: inline-flex; gap: 3px; }
+.estrella { width: 22px; height: 22px; display: block; }
+.estrellas .llena { color: var(--amarillo-dorado); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.estrellas .vacia { color: rgba(255, 255, 255, 0.15); }
+
+/* ---------- Galería de la Pokédex: pantalla completa con halo del color dominante del sprite ---------- */
+.galeria {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--halo, #888) 55%, transparent) 0%, transparent 62%), var(--fondo);
+  transition: background 200ms ease-out;
+}
+.galeria-titulo { margin: 0; font-size: 22px; font-weight: 900; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+.galeria-num { color: var(--tenue); font-size: 16px; font-weight: 700; }
+.galeria-sprite { width: 330px; height: 330px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+.galeria-formas { min-height: 30px; font-size: 15px; font-weight: 800; color: var(--tenue); } /* "1/3" */
+/* Flechas de forma (PokemonMiniRO), solo con más de una forma */
+.galeria-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 80px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--amarillo-dorado);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  display: none;
+}
+.galeria.con-formas .galeria-flecha { display: block; }
+.galeria-flecha.izq { left: 0; }
+.galeria-flecha.der { right: 0; }
+.galeria-flecha:active { transform: translateY(-50%) scale(0.85); }
+
+/* ---------- Resumen de liberar: fichas como las de Caramelos, centradas ---------- */
+/* Filas centradas; fichas del mismo tamaño que en Caramelos (3 por fila, 6 filas como mucho) */
+.resumen-cuerpo { display: flex; flex-direction: column; gap: 12px; }
+.resumen-rejilla { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.resumen-fila { display: flex; justify-content: center; gap: 10px; }
+.resumen-fila .caramelo { width: calc((100cqw - 20px) / 3); height: calc((100cqh - 50px) / 6); }
+
+/* ---------- Tienda ---------- */
+/* Vertical: las tres Pokéballs una debajo de otra. Cada tarjeta: imagen | nombre y precio | "En la
+   bolsa"; debajo, los botones 0 − cantidad + Máx (zona tocable de 44 px). Pie: Dinero y Total en una
+   fila y Comprar a todo el ancho. */
+.cuerpo.tienda { display: flex; flex-direction: column; gap: 10px; }
+.productos { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.producto {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  grid-template-areas: "img nombre tengo" "img precio tengo" "selector selector selector";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+  border: 2px solid var(--borde);
+  box-shadow: var(--sombra);
+}
+.producto.enfocable:active { transform: none; } /* se tocan sus botones, no la tarjeta */
+.producto img { grid-area: img; width: 60px; height: 60px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.producto-nombre { grid-area: nombre; align-self: end; font-size: 20px; font-weight: 800; }
+.producto-precio { grid-area: precio; align-self: start; font-size: 17px; font-weight: 800; color: var(--amarillo); }
+.producto-tengo { grid-area: tengo; display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; color: var(--tenue); }
+.producto-tengo b { font-size: 15px; color: var(--texto); white-space: nowrap; }
+.selector { grid-area: selector; display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.selector-boton {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--borde);
+  background: var(--fondo-2);
+  color: var(--texto);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+}
+.selector-boton.texto { width: 56px; border-radius: 22px; font-size: 15px; } /* 0 y Máx */
+.selector-boton:active { transform: scale(0.92); background: var(--panel-2); }
+.selector-boton.tope { opacity: 0.35; } /* ya no se puede subir más (o bajar, en − y 0) */
+.producto-cantidad { flex: 1; text-align: center; font-size: 26px; font-weight: 900; }
+.producto:not(.con-cantidad) .producto-cantidad { color: var(--tenue); }
+.tienda-pie { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 10px 14px; }
+.tienda-pie > div { display: flex; flex-direction: column; }
+.tienda-pie .panel-titulo { margin: 0; }
+.tienda-dinero, .tienda-total { font-size: 21px; font-weight: 900; }
+.tienda-total.insuficiente { color: var(--rojo-claro); }
+.tienda-comprar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 2px solid var(--rojo);
+  background: linear-gradient(180deg, #3a2030 0%, #2a1a26 100%);
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 800;
+}
+.tienda-comprar:active:not(:disabled) { transform: scale(0.97); }
+.tienda-comprar:disabled { opacity: 0.4; }
+
+/* ---------- Cajas Pokémon (rejilla de tipos) ---------- */
+.tipos-rejilla { height: 100%; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr) 56px; gap: 10px; } /* 3×6 + Mostrar todos */
+
+/* ---------- Botón grande de acción (PokemonMiniRO: sustituye a la A de la RG) ---------- */
+.boton-grande {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 2px solid var(--rojo);
+  background: linear-gradient(180deg, #3a2030 0%, #2a1a26 100%);
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 800;
+}
+.boton-grande:active:not(:disabled) { transform: scale(0.97); }
+.boton-grande:disabled { opacity: 0.4; }
+
+/* ---------- Utilidades ---------- */
+.tenue { color: var(--tenue); }

@@ -1,0 +1,63 @@
+plugins {
+    id "com.android.application"
+}
+
+// Firma de la versión release: datos en firma.properties (raíz del proyecto, fuera del repo por
+// .gitignore; plantilla en firma.properties.ejemplo). La clave (.jks) se guarda fuera del repo.
+def firmaFichero = rootProject.file("firma.properties")
+def firma = new Properties()
+if (firmaFichero.exists()) firmaFichero.withInputStream { firma.load(it) }
+
+android {
+    namespace "espinosa.minigo.plus"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "espinosa.minigo.plus"
+        // Versión para móviles, a partir de Android 11 (API 30).
+        minSdk 30
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (firmaFichero.exists()) {
+                storeFile file(firma["storeFile"])
+                storePassword firma["storePassword"]
+                keyAlias firma["keyAlias"]
+                keyPassword firma["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // No depurable: MainActivity ignora las partidas de prueba (--es prueba ...)
+            minifyEnabled false
+            if (firmaFichero.exists()) signingConfig signingConfigs.release
+        }
+        debug {
+            // Id aparte: la de depuración se instala junto a la release sin borrar la partida de verdad
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// La release no lleva las herramientas de desarrollo (www/js/dev: partidas de prueba). Siguen en
+// assets para la versión de depuración y para probar en el PC con el servidor local.
+android.applicationVariants.all { variante ->
+    if (variante.buildType.name == "release") {
+        variante.mergeAssetsProvider.configure { tarea ->
+            tarea.doLast {
+                project.delete(new File(tarea.outputDir.get().asFile, "www/js/dev"))
+            }
+        }
+    }
+}
